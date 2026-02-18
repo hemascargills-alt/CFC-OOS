@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hemas – OOS Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E82D2D;
+    --dark: #111214;
+    --surface: #1C1E22;
+    --surface2: #22252B;
+    --border: #2E3138;
+    --text: #F0F1F3;
+    --muted: #7B8090;
+    --accent: #FF6B35;
+    --green: #2ECC71;
+    --input-bg: #13151A;
+    --highlight: rgba(232,45,45,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    position: sticky; top: 0; z-index: 200;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-mark {
+    width: 34px; height: 34px;
+    background: var(--red); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; color: white;
+    flex-shrink: 0;
+  }
+  header h1 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+  header p { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* LAYOUT */
+  .container { max-width: 700px; margin: 0 auto; padding: 20px 14px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: ''; display: block;
+    width: 3px; height: 13px;
+    background: var(--red); border-radius: 2px;
+  }
+
+  /* FORM FIELDS */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  @media(max-width:500px){ .form-row { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px; font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  input[type=text], input[type=date], input[type=number], select {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 11px 12px;
+    width: 100%;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--red); }
+  input::placeholder { color: var(--muted); }
+
+  /* OUTLET SEARCH */
+  .outlet-wrapper { position: relative; }
+  .outlet-wrapper input { padding-right: 36px; }
+  .outlet-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 18px; line-height: 1;
+    display: none;
+  }
+  .outlet-dropdown {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 220px; overflow-y: auto;
+    z-index: 300;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .outlet-dropdown.open { display: block; }
+  .outlet-option {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .outlet-option:last-child { border-bottom: none; }
+  .outlet-option:hover, .outlet-option.active { background: var(--highlight); }
+  .outlet-option .opt-code { font-size: 11px; color: var(--muted); margin-right: 6px; }
+  .outlet-option.add-new { color: var(--accent); font-weight: 600; }
+  .outlet-code-display {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 14px;
+    color: var(--muted);
+    min-height: 42px;
+  }
+
+  /* NEW OUTLET PANEL */
+  .new-outlet-panel {
+    display: none;
+    background: rgba(255,107,53,0.06);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .new-outlet-panel.open { display: block; }
+  .new-outlet-panel .panel-title {
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .new-outlet-panel .form-row { gap: 8px; }
+
+  /* SKU TABLE */
+  .sku-table-head {
+    display: grid;
+    grid-template-columns: 130px 1fr 90px 42px;
+    gap: 7px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .sku-table-head span {
+    font-size: 10px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  @media(max-width:520px){
+    .sku-table-head { grid-template-columns: 110px 1fr 70px 36px; }
+  }
+
+  .sku-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 90px 42px;
+    gap: 7px;
+    align-items: start;
+    margin-bottom: 8px;
+    animation: rowIn 0.18s ease;
+  }
+  @media(max-width:520px){
+    .sku-row { grid-template-columns: 110px 1fr 70px 36px; }
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .sku-row input {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+
+  /* SKU autocomplete */
+  .sku-cell { position: relative; }
+  .sku-dropdown {
+    position: absolute; top: calc(100% + 3px); left: 0;
+    min-width: 280px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    max-height: 180px; overflow-y: auto;
+    z-index: 400;
+    display: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .sku-dropdown.open { display: block; }
+  .sku-option {
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .sku-option:last-child { border-bottom: none; }
+  .sku-option:hover, .sku-option.active { background: var(--highlight); }
+  .sku-option .opt-code { font-weight: 600; color: var(--accent); margin-right: 6px; font-size: 11px; }
+  .sku-option .opt-pack { color: var(--muted); font-size: 11px; float: right; }
+
+  .sku-info-cell {
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .sku-name-display {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 12px;
+    color: var(--text);
+    min-height: 32px;
+    line-height: 1.3;
+  }
+  .sku-pack-display {
+    font-size: 10px;
+    color: var(--muted);
+    padding: 0 2px;
+  }
+
+  .btn-remove {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    height: 38px; width: 42px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .btn-remove:hover { background: #2a1212; border-color: var(--red); color: var(--red); }
+
+  .btn-add {
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    padding: 11px;
+    width: 100%; margin-top: 6px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: all 0.15s;
+  }
+  .btn-add:hover { border-color: var(--accent); color: var(--accent); background: rgba(255,107,53,0.05); }
+
+  .sku-count-badge {
+    background: var(--red); border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; color: white; margin-left: auto;
+  }
+
+  /* SUBMIT */
+  .btn-submit {
+    background: var(--red); border: none; border-radius: 12px;
+    color: white; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    padding: 17px; width: 100%; margin-top: 6px;
+    transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .btn-submit:hover { background: #c8251f; transform: translateY(-1px); }
+  .btn-submit:active { transform: none; }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .status-bar {
+    display: none; border-radius: 9px;
+    font-size: 13px; font-weight: 500;
+    margin-top: 10px; padding: 13px 16px; text-align: center;
+  }
+  .status-bar.success { background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.3); color: var(--green); display: block; }
+  .status-bar.error   { background: rgba(232,45,45,0.12);  border: 1px solid rgba(232,45,45,0.3);  color: #ff7070; display: block; }
+  .status-bar.loading { background: rgba(255,107,53,0.08); border: 1px solid rgba(255,107,53,0.2); color: var(--accent); display: block; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">H</div>
+  <div>
+    <h1>Hemas Consumer Brands</h1>
+    <p>Cargills OOS Report — Field Merchandising</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- VISIT DETAILS -->
+  <div class="card">
+    <div class="card-title">Visit Details</div>
+    <div class="form-row">
+      <div class="field">
+        <label>MA Name</label>
+        <input type="text" id="maName" placeholder="Your full name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="visitDate">
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTLET -->
+  <div class="card">
+    <div class="card-title">Outlet</div>
+    <div class="form-row">
+      <div class="field full">
+        <label>Search Outlet Name</label>
+        <div class="outlet-wrapper">
+          <input type="text" id="outletSearch" placeholder="Type outlet name or code…" autocomplete="off">
+          <button class="outlet-clear" id="outletClear" onclick="clearOutlet()">×</button>
+          <div class="outlet-dropdown" id="outletDropdown"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Outlet Code</label>
+        <div class="outlet-code-display" id="outletCodeDisplay">—</div>
+        <input type="hidden" id="outletCode">
+        <input type="hidden" id="outletName">
+      </div>
+      <div class="field">
+        <label>Outlet Name (confirmed)</label>
+        <div class="outlet-code-display" id="outletNameDisplay" style="font-size:12px;">—</div>
+      </div>
+    </div>
+
+    <!-- New outlet panel -->
+    <div class="new-outlet-panel" id="newOutletPanel">
+      <div class="panel-title">➕ Register New Outlet</div>
+      <div class="form-row">
+        <div class="field">
+          <label>New Outlet Code</label>
+          <input type="text" id="newOutletCode" placeholder="e.g. CGF-0551">
+        </div>
+        <div class="field">
+          <label>New Outlet Name</label>
+          <input type="text" id="newOutletNameInput" placeholder="e.g. Cargills Malabe">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OOS SKUs -->
+  <div class="card">
+    <div class="card-title">
+      Out-of-Stock SKUs
+      <span class="sku-count-badge" id="skuCount">1</span>
+    </div>
+    <div class="sku-table-head">
+      <span>CFC Code</span>
+      <span>Product / Pack Size</span>
+      <span title="Outlet Stock Level (Shelf + Back Store)">Stock Level ⓘ</span>
+      <span></span>
+    </div>
+    <div id="skuList"></div>
+    <button class="btn-add" onclick="addSKURow()">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <circle cx="7.5" cy="7.5" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M7.5 4.5v6M4.5 7.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      Add Another SKU
+    </button>
+  </div>
+
+  <button class="btn-submit" id="submitBtn" onclick="submitForm()">Submit OOS Report</button>
+  <div class="status-bar" id="statusBar"></div>
+</div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────────────
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkyjk11J5jHTQSCzJI_CIvpCy7LtgC_KziNuVDcu2Or1VKwo0a3W5GbiXi-oSVt7dk/exec';
+
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const OUTLETS = [{"code": "1749", "name": "EX ALADENIYA"}, {"code": "1357", "name": "EX AMPITIYA"}, {"code": "1319", "name": "EX DIGANA"}, {"code": "1355", "name": "EX ERIYAGAMA"}, {"code": "1394", "name": "EX GALAGEDARA"}, {"code": "1600", "name": "EX GALAHA ROAD"}, {"code": "1360", "name": "EX GELIOYA"}, {"code": "1379", "name": "EX GINIGATHHENA"}, {"code": "1381", "name": "EX HABARANA"}, {"code": "1926", "name": "EX HAWAELIYA"}, {"code": "1880", "name": "EX HINGURAKGODA"}, {"code": "1816", "name": "EX MADAWALA ULPOTHA"}, {"code": "1361", "name": "EX MANIKHINNA"}, {"code": "1350", "name": "EX MATALE ROSE ST"}, {"code": "1770", "name": "EX PALAPATHWELA"}, {"code": "1717", "name": "EX POOJAPITIYA"}, {"code": "1777", "name": "EX RIKILLAGASKADA"}, {"code": "1843", "name": "EX THELDENIYA"}, {"code": "1371", "name": "EX WATTEGAMA"}, {"code": "1159", "name": "FC AKURANA"}, {"code": "1687", "name": "FC ANGUNAWALA"}, {"code": "1120", "name": "FC ANURADHAPURA"}, {"code": "1158", "name": "FC DAMBULLA"}, {"code": "1571", "name": "FC DAMBULLA 2"}, {"code": "1430", "name": "FC GALEWELA"}, {"code": "1188", "name": "FC GAMPOLA"}, {"code": "1607", "name": "FC GAMPOLA 02"}, {"code": "1467", "name": "FC GATAMBE"}, {"code": "1164", "name": "FC HATTON"}, {"code": "1018", "name": "FC KANDY"}, {"code": "1113", "name": "FC KATUGASTOTA"}, {"code": "1460", "name": "FC KATUGASTOTA 2"}, {"code": "1663", "name": "FC KIRIBATHKUBURA"}, {"code": "1170", "name": "FC KUNDASALE"}, {"code": "1684", "name": "FC LEWELLA"}, {"code": "1124", "name": "FC MATALE"}, {"code": "1659", "name": "FC MATALE 03"}, {"code": "1481", "name": "FC MATALE 2"}, {"code": "1289", "name": "FC NAWALAPITIYA"}, {"code": "1688", "name": "FC NUGAWELA"}, {"code": "1020", "name": "FC NUWARA ELIYA"}, {"code": "1464", "name": "FC PALLEKELE"}, {"code": "1157", "name": "FC PILIMATALAWA"}, {"code": "1592", "name": "FC PILIMATHALAWA 2"}, {"code": "1934", "name": "FC PALLAKELLE GAMUDAWA"}, {"code": "1864", "name": "EX ARAYAMPATHY"}, {"code": "1738", "name": "EX KALMUNAI"}, {"code": "1885", "name": "EX KALUWANCHIKUDI"}, {"code": "1782", "name": "EX KANTHALE"}, {"code": "1866", "name": "EX MUTUR"}, {"code": "1850", "name": "EX NINTAVUR"}, {"code": "1316", "name": "EX TRINCOMALEE"}, {"code": "1891", "name": "EX VALACHCHENEI"}, {"code": "1425", "name": "FC AKKARAIPATHTHU"}, {"code": "1294", "name": "FC AMPARA"}, {"code": "1288", "name": "FC BATTICALOA"}, {"code": "1429", "name": "FC BATTICALOA 2"}, {"code": "1448", "name": "FC ERAVUR"}, {"code": "1424", "name": "FC KALMUNEI"}, {"code": "1420", "name": "FC MANCHANTHODUWAI"}, {"code": "1439", "name": "FC POTHUVIL"}, {"code": "1453", "name": "FC SAMANTHURAI"}, {"code": "1162", "name": "FC TRINCOMALEE"}, {"code": "1884", "name": "EX KONDAVIL"}, {"code": "1867", "name": "EX KOPAY"}, {"code": "1741", "name": "EX MANNAR"}, {"code": "1393", "name": "EX MULLAITTIVE"}, {"code": "1342", "name": "EX NELLIYADI"}, {"code": "1834", "name": "EX VAVUNIYA"}, {"code": "1559", "name": "FC ANURADHAPURA 2"}, {"code": "1455", "name": "FC CHUNNAKAM"}, {"code": "1148", "name": "FC JAFFNA"}, {"code": "1432", "name": "FC KANNATHTHIDI"}, {"code": "1431", "name": "FC KILINOCHCHI"}, {"code": "1422", "name": "FC MANIPPAY"}, {"code": "1146", "name": "FC VAVUNIYA"}, {"code": "1335", "name": "EX GALGAMUWA"}, {"code": "1783", "name": "EX JAYANTHIPURA"}, {"code": "1743", "name": "EX KEKIRAWA"}, {"code": "1395", "name": "EX MADAMPE"}, {"code": "1383", "name": "EX MADAWACHCHIYA"}, {"code": "1858", "name": "EX THAMBUTHTHEGAMA"}, {"code": "1298", "name": "FC IPALOGAMA"}, {"code": "1434", "name": "FC KADURUWELLA"}, {"code": "1925", "name": "FC NOCHCHIYAGAMA"}, {"code": "1616", "name": "FC POLONNARUWA"}, {"code": "1324", "name": "EX ALAWWA"}, {"code": "1810", "name": "EX ALAWWA 02"}, {"code": "1799", "name": "EX AMBANPOLA"}, {"code": "1374", "name": "EX AMBEPUSSA"}, {"code": "1726", "name": "EX ANAMADUWA"}, {"code": "1828", "name": "EX HIRIPITIYA"}, {"code": "1377", "name": "EX IBBAGAMUWA"}, {"code": "1791", "name": "EX IBBAGAMUWA 02"}, {"code": "1873", "name": "EX KANDALAMA (MIRIGAMA)"}, {"code": "1837", "name": "EX MADURANKULIYA"}, {"code": "1786", "name": "EX MAHAWEWA"}, {"code": "1735", "name": "EX MALKADUWAWA"}, {"code": "1341", "name": "EX MELSIRIPURA"}, {"code": "1391", "name": "EX NATTANDIYA"}, {"code": "1795", "name": "EX NOROCHCHOLAI"}, {"code": "1845", "name": "EX PIDURUWELLA"}, {"code": "1340", "name": "EX POLGAHAWELA"}, {"code": "1860", "name": "EX POLPITHIGAMA"}, {"code": "1887", "name": "EX POTHUHERA"}, {"code": "1868", "name": "EX PUTTALAM"}, {"code": "1844", "name": "EX YANTHAMPALAWA"}, {"code": "1689", "name": "FC CHILLAW 03"}, {"code": "1480", "name": "FC CHILLAW 2"}, {"code": "1426", "name": "FC DANKOTUWA"}, {"code": "1278", "name": "FC KULIYAPITIYA"}, {"code": "1619", "name": "FC KULIYAPITIYA 02"}, {"code": "1076", "name": "FC KURUNEGALA"}, {"code": "1680", "name": "FC KURUNEGALA 04"}, {"code": "1498", "name": "FC KURUNEGALA 3"}, {"code": "1442", "name": "FC MARAWILA"}, {"code": "1671", "name": "FC MAWATHAGAMA"}, {"code": "1490", "name": "FC NARAMMALA"}, {"code": "1281", "name": "FC PANNALA"}, {"code": "1443", "name": "FC PUTTALAM"}, {"code": "1597", "name": "FC RAMBUKKANA"}, {"code": "1428", "name": "FC WARIYAPOLA"}, {"code": "1802", "name": "EX BULATHKOHUPITIYA"}, {"code": "1893", "name": "EX EHELIYAGODA 2"}, {"code": "1368", "name": "EX GODAKAWELA"}, {"code": "1854", "name": "EX KANNATHTHOTA"}, {"code": "1326", "name": "EX KOTIYAKUBURA"}, {"code": "1321", "name": "EX KURUWITA"}, {"code": "1801", "name": "EX PALLEBEDDA"}, {"code": "1322", "name": "EX RUWANWELLA"}, {"code": "1760", "name": "EX THALDUUWA"}, {"code": "1779", "name": "EX UDAWALAWA"}, {"code": "1825", "name": "EX YATIYANTOTA"}, {"code": "1139", "name": "FC BALANGODA"}, {"code": "1186", "name": "FC EHELIYAGODA"}, {"code": "1138", "name": "FC EMBILIPITIYA"}, {"code": "1111", "name": "FC KEGALLE"}, {"code": "1567", "name": "FC KEGALLE 2"}, {"code": "1199", "name": "FC MAWANELLA"}, {"code": "1412", "name": "FC PALMADULLA"}, {"code": "1576", "name": "FC RATHNAPURA 2"}, {"code": "1104", "name": "FC RATNAPURA"}, {"code": "1546", "name": "FC RATNAPURA 03"}, {"code": "1133", "name": "FC WARAKAPOLA"}, {"code": "1718", "name": "EX AHANGAMA"}, {"code": "1781", "name": "EX AHUNGALLA"}, {"code": "1686", "name": "EX ANGUNAKOLAPELASSA"}, {"code": "1809", "name": "EX ARACHCHIKANDA"}, {"code": "1787", "name": "EX BADDEGAMA"}, {"code": "1345", "name": "EX BALAPITIYA"}, {"code": "1863", "name": "EX BATAPOLA"}, {"code": "1343", "name": "EX BELIATTA"}, {"code": "1849", "name": "EX DANGEDARA"}, {"code": "1869", "name": "EX DEBARAWEWA"}, {"code": "1385", "name": "EX DENIYAYA"}, {"code": "1372", "name": "EX DERANIYAGALA"}, {"code": "1778", "name": "EX DEVINUWARA"}, {"code": "1768", "name": "EX ELPITIYA"}, {"code": "1785", "name": "EX GALLE FORT"}, {"code": "1928", "name": "EX GINTHOTA"}, {"code": "1366", "name": "EX HABARADUWA"}, {"code": "1800", "name": "EX HAPUGALA"}, {"code": "1370", "name": "EX HIKKADUWA"}, {"code": "1847", "name": "EX HIKKADUWA 02"}, {"code": "1349", "name": "EX KARANDENIYA"}, {"code": "1736", "name": "EX KATARAGAMA"}, {"code": "1387", "name": "EX KATUGODA"}, {"code": "1842", "name": "EX KEKANADURA"}, {"code": "1814", "name": "EX KOSGODA"}, {"code": "1883", "name": "EX KUMBALGAMA"}, {"code": "1775", "name": "EX KURUDUGAHAHETHEKMA"}, {"code": "1772", "name": "EX LABUDUWA"}, {"code": "1201", "name": "EX MATARA"}, {"code": "1339", "name": "EX MIDDENIYA"}, {"code": "1780", "name": "EX MORAWAKA"}, {"code": "1862", "name": "EX PINNADUWA 02"}, {"code": "1766", "name": "EX PINNADUWA FAIRWAY"}, {"code": "1797", "name": "EX PITIGALA"}, {"code": "1745", "name": "EX RAHULA JUNCTION"}, {"code": "1386", "name": "EX RAMBUKKANA"}, {"code": "1852", "name": "EX RANNA"}, {"code": "1803", "name": "EX TANGALLE"}, {"code": "1806", "name": "EX THIHAGODA"}, {"code": "1773", "name": "EX UNAWATUNA"}, {"code": "1763", "name": "EX URAGASMANHANDIYA"}, {"code": "1841", "name": "EX URUBOKKA"}, {"code": "1807", "name": "EX WALASMULLA"}, {"code": "1853", "name": "EX WEERAKETIYA"}, {"code": "1924", "name": "EXP   RAJGAMA"}, {"code": "1459", "name": "FC AKURESSA"}, {"code": "1117", "name": "FC AMBALANGODA"}, {"code": "1466", "name": "FC AMBALANGODA 2"}, {"code": "1155", "name": "FC AMBALANTHOTA"}, {"code": "1153", "name": "FC DICKWELLA"}, {"code": "1121", "name": "FC GALLE"}, {"code": "1444", "name": "FC GALLE 2"}, {"code": "1696", "name": "FC HAKMANA"}, {"code": "1187", "name": "FC KARAPITIYA"}, {"code": "1651", "name": "FC KARAPITIYA 02"}, {"code": "1083", "name": "FC MATARA"}, {"code": "1550", "name": "FC MATARA 2"}, {"code": "1579", "name": "FC MIRISSA"}, {"code": "1169", "name": "FC TANGALLE"}, {"code": "1697", "name": "FC THANGALLA 2"}, {"code": "1664", "name": "FC THANIPOLGAHA JUNCTION"}, {"code": "1457", "name": "FC THISSAMAHARAMA"}, {"code": "1655", "name": "FC WALGAMA"}, {"code": "1469", "name": "FC WELIGAMA"}, {"code": "1788", "name": "EX BADULLA"}, {"code": "1756", "name": "EX BINDUNUWEWA"}, {"code": "1375", "name": "EX BUTTALA"}, {"code": "1899", "name": "EX ELLA MINI"}, {"code": "1790", "name": "EX HALDUMMULLA"}, {"code": "1921", "name": "EX HALIELA"}, {"code": "1125", "name": "FC BADULLA"}, {"code": "1669", "name": "FC BADULLA 02"}, {"code": "1015", "name": "FC BANDARAWELA"}, {"code": "1585", "name": "FC BANDARAWELA 2"}, {"code": "1695", "name": "FC BIBILA"}, {"code": "1584", "name": "FC MAHIYANGANAYA"}, {"code": "1297", "name": "FC MONERAGALA"}, {"code": "1435", "name": "FC WELIMADA"}, {"code": "1470", "name": "FC WELLAWAYA"}, {"code": "1923", "name": "606 KOLLUPITIYA"}, {"code": "1303", "name": "EX ALEXANDRA PLACE"}, {"code": "1373", "name": "EX ALUBOMULLA"}, {"code": "1722", "name": "EX ANDIAMBALAMA"}, {"code": "1382", "name": "EX ARANGALA"}, {"code": "1728", "name": "EX ASCON RESIDENCE"}, {"code": "1881", "name": "EX ATIGALA"}, {"code": "1308", "name": "EX BAMBALAPITIYA"}, {"code": "1815", "name": "EX BELLAPITIYA"}, {"code": "1331", "name": "EX BENTOTA"}, {"code": "1848", "name": "EX BOLAWATTA"}, {"code": "1358", "name": "EX BOPITIYA"}, {"code": "1886", "name": "EX CAPITAL HEIGHTS"}, {"code": "1354", "name": "EX CTG PILIYANDALA"}, {"code": "1719", "name": "EX DALUPOTHA"}, {"code": "1384", "name": "EX DANDUGAMA"}, {"code": "1364", "name": "EX DEANS ROAD"}, {"code": "1774", "name": "EX DEHIWALA"}, {"code": "1716", "name": "EX DELPE JUNCTION"}, {"code": "1344", "name": "EX DEPANAMA"}, {"code": "1356", "name": "EX DIVULAPITIYA"}, {"code": "1765", "name": "EX DIYAGAMA NDT"}, {"code": "1784", "name": "EX DODANGODA"}, {"code": "1755", "name": "EX DOMPE"}, {"code": "1898", "name": "EX DUNAGAHA"}, {"code": "1895", "name": "EX EGALOYA"}, {"code": "1742", "name": "EX ELAPITIWALA"}, {"code": "1789", "name": "EX GIRIDARA"}, {"code": "1720", "name": "EX GODIGAMUWA"}, {"code": "1392", "name": "EX GONAPOLA"}, {"code": "1389", "name": "EX GREEN ROAD"}, {"code": "1328", "name": "EX HABARAKADA"}, {"code": "1396", "name": "EX HAVELOCK CITY"}, {"code": "1305", "name": "EX HAVELOCK ROAD"}, {"code": "1894", "name": "EX HOMAGAMA (KATUWANA ROAD)"}, {"code": "1734", "name": "EX HUNUPITIYA"}, {"code": "1747", "name": "EX ICONIC RESIDENCE"}, {"code": "1758", "name": "EX INGIRIYA"}, {"code": "1888", "name": "EX ISIPATHANA MAWATHA"}, {"code": "1771", "name": "EX JAYA MAWATHA"}, {"code": "1752", "name": "EX KALUBOWILA"}, {"code": "1388", "name": "EX KALUTARA CENTRAL"}, {"code": "1337", "name": "EX KANDANA"}, {"code": "1811", "name": "EX KASAGAHAWATTA"}, {"code": "1861", "name": "EX KATANA"}, {"code": "1317", "name": "EX KATUNAYAKE SLAF"}, {"code": "1365", "name": "EX KATUNERIYA"}, {"code": "1737", "name": "EX KELANIYA"}, {"code": "1856", "name": "EX KIMBULAPITIYA"}, {"code": "1757", "name": "EX KIRILLAWALA"}, {"code": "1325", "name": "EX KIRINDIWELA"}, {"code": "1764", "name": "EX KOSGAMA"}, {"code": "1748", "name": "EX KOTUGODA"}, {"code": "1721", "name": "EX LEWIS PLACE NEGOMBO"}, {"code": "1892", "name": "EX MABULGODA"}, {"code": "1750", "name": "EX MAGAMMANA"}, {"code": "1727", "name": "EX MAGGONA"}, {"code": "1739", "name": "EX MAKULUDUWA"}, {"code": "1846", "name": "EX MALAPALLA"}, {"code": "1301", "name": "EX MALIGAWATTE"}, {"code": "1776", "name": "EX MALIGAWATTE 03"}, {"code": "1746", "name": "EX MALIGAWATTE 2"}, {"code": "1338", "name": "EX MALWANA"}, {"code": "1792", "name": "EX MALWATHUHIRIPITIYA"}, {"code": "1398", "name": "EX MARADAGAHAMULLA"}, {"code": "1759", "name": "EX MARADANA 2"}, {"code": "1346", "name": "EX MAWARAMANDIYA"}, {"code": "1794", "name": "EX MILLENNIUM CITY"}, {"code": "1855", "name": "EX MIRISWATTA"}, {"code": "1769", "name": "EX MORAGAHAHENA"}, {"code": "1330", "name": "EX MORATUMULLA"}, {"code": "1333", "name": "EX MORATUWELLA"}, {"code": "1019", "name": "EX MOUNT LAVINIA"}, {"code": "1347", "name": "EX MULLERIYAWA"}, {"code": "1754", "name": "EX NAIWALA"}, {"code": "1367", "name": "EX NALLURUWA"}, {"code": "1761", "name": "EX NARAHENPITA"}, {"code": "1762", "name": "EX NAWAGAMUWA"}, {"code": "1329", "name": "EX NEDIMALA"}, {"code": "1729", "name": "EX NEGOMBO Y JUNCTION"}, {"code": "1724", "name": "EX NELUWA"}, {"code": "1833", "name": "EX NSBM"}, {"code": "1751", "name": "EX ON 320"}, {"code": "1896", "name": "EX ORION CITY"}, {"code": "1872", "name": "EX OVAL VIEW RESIDENCE"}, {"code": "1753", "name": "EX PADUKKA"}, {"code": "1312", "name": "EX PANADURA"}, {"code": "1730", "name": "EX PANNIPITIYA OLD ROAD"}, {"code": "1334", "name": "EX PASYALA"}, {"code": "1835", "name": "EX PAYAGALA"}, {"code": "1871", "name": "EX PELIYAGODA (IOC)"}, {"code": "1369", "name": "EX PIRIVENA JUNCTION"}, {"code": "1362", "name": "EX PITIPANA"}, {"code": "1380", "name": "EX POKUNUWITA"}, {"code": "1796", "name": "EX POTHUPITIYA"}, {"code": "1348", "name": "EX PUGODA"}, {"code": "1390", "name": "EX PUWAKPITIYA"}, {"code": "1836", "name": "EX RAIGAMA"}, {"code": "1744", "name": "EX RAJAGIRIYA FAIRWAY"}, {"code": "1731", "name": "EX RANMUTHUGALA"}, {"code": "1870", "name": "EX RATHMALANA (IOC)"}, {"code": "1890", "name": "EX RATHMALDENIYA"}, {"code": "1733", "name": "EX RATMALANA STATION ROAD"}, {"code": "1320", "name": "EX ROYALPARK"}, {"code": "1378", "name": "EX RUKMALGAMA"}, {"code": "1351", "name": "EX SEEDUWA PALLIYAWATTA"}, {"code": "1363", "name": "EX SIDDAMULLA"}, {"code": "1352", "name": "EX SOUTHERN HIGHWAY A"}, {"code": "1353", "name": "EX SOUTHERN HIGHWAY B"}, {"code": "1327", "name": "EX SUWARAPOLA"}, {"code": "1323", "name": "EX TRILLIUM RESIDENCE"}, {"code": "1798", "name": "EX UGGALBODA"}, {"code": "1767", "name": "EX URAPOLA"}, {"code": "1376", "name": "EX VEYANGODA"}, {"code": "1732", "name": "EX WARAGODA"}, {"code": "1840", "name": "EX WATAREKA"}, {"code": "1397", "name": "EX WATHUPITIWALA"}, {"code": "1859", "name": "EX WIJERAMA MAWATHA"}, {"code": "1857", "name": "EX WILIMBULA"}, {"code": "1889", "name": "EX WORLD TRADE CENTRE"}, {"code": "1839", "name": "EX YAKKALA"}, {"code": "1826", "name": "EX YMCA"}, {"code": "1685", "name": "FC AKUREGODA"}, {"code": "1114", "name": "FC ALUTHGAMA"}, {"code": "1589", "name": "FC ALUTHGAMA 2"}, {"code": "1569", "name": "FC ARAWWALA"}, {"code": "1197", "name": "FC ATHURUGIRIYA"}, {"code": "1590", "name": "FC ATHURUGIRIYA 2"}, {"code": "1160", "name": "FC ATTIDIYA"}, {"code": "1683", "name": "FC ATTIDIYA 02"}, {"code": "1116", "name": "FC AVISSAWELLA"}, {"code": "1667", "name": "FC AVISSAWELLA 02"}, {"code": "1609", "name": "FC AWARIWATTA"}, {"code": "1279", "name": "FC BANDARAGAMA"}, {"code": "1595", "name": "FC BANDARAGAMA 2"}, {"code": "1423", "name": "FC BANDARAWATTE"}, {"code": "1290", "name": "FC BATTARAMULLA"}, {"code": "1676", "name": "FC BAUDDHALOKA MAWATHA"}, {"code": "1900", "name": "FC Bellanthota"}, {"code": "1115", "name": "FC BERUWELA"}, {"code": "1194", "name": "FC BIA KATUNAYAKE"}, {"code": "1548", "name": "FC BIYAGAMA"}, {"code": "1555", "name": "FC BLOEMENDHAL"}, {"code": "1287", "name": "FC BOKUNDARA"}, {"code": "1549", "name": "FC BOMIRIYA"}, {"code": "1074", "name": "FC BORALESGAMUWA"}, {"code": "1570", "name": "FC BORUPANA"}, {"code": "1102", "name": "FC CHILAW"}, {"code": "1105", "name": "FC COLPETTY"}, {"code": "1471", "name": "FC COTA ROAD"}, {"code": "1465", "name": "FC DALUGAMA"}, {"code": "1106", "name": "FC DEHIWALA"}, {"code": "1282", "name": "FC DELGODA"}, {"code": "1154", "name": "FC DELKANDA"}, {"code": "1682", "name": "FC DELKANDA 02"}, {"code": "1497", "name": "FC DEMATAGODA 02"}, {"code": "1540", "name": "FC DEPANAMA"}, {"code": "1286", "name": "FC DHARGA TOWN"}, {"code": "1291", "name": "FC DICKMANS ROAD"}, {"code": "1411", "name": "FC DUPLICATION"}, {"code": "1468", "name": "FC EKALA"}, {"code": "1427", "name": "FC ELAKANDA"}, {"code": "1916", "name": "FC EMBILIWATTA (MAHARAGAMA 3)"}, {"code": "1499", "name": "FC ENDERAMULLA"}, {"code": "1416", "name": "FC ETHULKOTTE"}, {"code": "1005", "name": "FC FORT"}, {"code": "1086", "name": "FC GAMPAHA"}, {"code": "1486", "name": "FC GAMPAHA 2"}, {"code": "1586", "name": "FC GAMPAHA 3"}, {"code": "1474", "name": "FC GANEMULLA"}, {"code": "1611", "name": "FC GANEMULLA 02"}, {"code": "1545", "name": "FC GLORIOUS RESIDENCE"}, {"code": "1582", "name": "FC GODAGAMA"}, {"code": "1547", "name": "FC GOTHATUWA IDH"}, {"code": "1292", "name": "FC GRANDPASS"}, {"code": "1661", "name": "FC GREEN PATH"}, {"code": "1150", "name": "FC HAMBANTOTA"}, {"code": "1463", "name": "FC HANWELLA"}, {"code": "1541", "name": "FC HIMBUTANA"}, {"code": "1575", "name": "FC HOKANDARA"}, {"code": "1679", "name": "FC HOKANDARA 02"}, {"code": "1132", "name": "FC HOMAGAMA"}, {"code": "1493", "name": "FC HOMAGAMA 2"}, {"code": "1588", "name": "FC HOMAGAMA 3"}, {"code": "1140", "name": "FC HORANA"}, {"code": "1476", "name": "FC HORANA 2"}, {"code": "1087", "name": "FC JAELA"}, {"code": "1417", "name": "FC JAELA 2"}, {"code": "1419", "name": "FC JAWATTA"}, {"code": "1594", "name": "FC JAYA ROAD"}, {"code": "1112", "name": "FC KADAWATHA"}, {"code": "1196", "name": "FC KADAWATHA 2"}, {"code": "1577", "name": "FC KADAWATHA 3"}, {"code": "1141", "name": "FC KADUWELA"}, {"code": "1542", "name": "FC KADUWELA 02"}, {"code": "1418", "name": "FC KALAPALUWAWA"}, {"code": "1149", "name": "FC KALUTARA"}, {"code": "1280", "name": "FC KALUTARA NORTH"}, {"code": "1142", "name": "FC KANDANA"}, {"code": "1134", "name": "FC KARAGAMPITIYA"}, {"code": "1580", "name": "FC KATTIYA JUNCTION"}, {"code": "1693", "name": "FC KATUBEDDA (SQUARE)"}, {"code": "1166", "name": "FC KATUKURUNDA"}, {"code": "1617", "name": "FC KATUKURUNDA 02"}, {"code": "1496", "name": "FC KAWDANA"}, {"code": "1122", "name": "FC KELANIYA"}, {"code": "1578", "name": "FC KELANIYA 2"}, {"code": "1293", "name": "FC KESBEWA"}, {"code": "1478", "name": "FC KESELWATTE"}, {"code": "1495", "name": "FC KIRIBATHGODA 02"}, {"code": "1652", "name": "FC KIRIBATHGODA 03"}, {"code": "1665", "name": "FC KIRIBATHGODA 04"}, {"code": "1662", "name": "FC KIRIDIWELA"}, {"code": "1653", "name": "FC KOCHCHIKADE NEW"}, {"code": "1118", "name": "FC KOHUWALA"}, {"code": "1173", "name": "FC KOHUWALA 2"}, {"code": "1564", "name": "FC KOLAMUNNA"}, {"code": "1608", "name": "FC KOLLUPITIYA 02"}, {"code": "1128", "name": "FC KOLONNAWA"}, {"code": "1614", "name": "FC KOLONNAWA 2"}, {"code": "1165", "name": "FC KOSWATTE"}, {"code": "1558", "name": "FC KOSWATTE 2"}, {"code": "1108", "name": "FC KOTAHENA"}, {"code": "1678", "name": "FC KOTHALAWALA"}, {"code": "1406", "name": "FC KOTIKAWATTA"}, {"code": "1903", "name": "FC KOTIKAWATTA 02"}, {"code": "1123", "name": "FC KOTTAWA"}, {"code": "1447", "name": "FC KOTTAWA 2"}, {"code": "1698", "name": "FC KOTTAWA 3"}, {"code": "1572", "name": "FC KURANA"}, {"code": "1654", "name": "FC MAHARA"}, {"code": "1034", "name": "FC MAHARAGAMA"}, {"code": "1178", "name": "FC MAHARAGAMA 2"}, {"code": "1033", "name": "FC MAJESTIC CITY"}, {"code": "1415", "name": "FC MAKOLA"}, {"code": "1063", "name": "FC MALABE"}, {"code": "1596", "name": "FC MALABE 03"}, {"code": "1295", "name": "FC MALABE 2"}, {"code": "1145", "name": "FC MARADANA"}, {"code": "1484", "name": "FC MARINE CITY"}, {"code": "1475", "name": "FC MATHUGAMA"}, {"code": "1670", "name": "FC MATHUGAMA 02"}, {"code": "1332", "name": "FC MATTEGODA"}, {"code": "1805", "name": "FC MEEPE"}, {"code": "1568", "name": "FC MILLENNIUM CITY"}, {"code": "1147", "name": "FC MINUWANGODA"}, {"code": "1615", "name": "FC MINUWANGODA 02"}, {"code": "1198", "name": "FC MIRIGAMA"}, {"code": "1176", "name": "FC MIRIHANA"}, {"code": "1565", "name": "FC MORATUMULLA"}, {"code": "1454", "name": "FC MORATUWA OLD RD"}, {"code": "1691", "name": "FC MOUNT LAVINIA 02"}, {"code": "1130", "name": "FC MOUNT LAVINIA STC"}, {"code": "1137", "name": "FC MUTUWAL"}, {"code": "1103", "name": "FC NAWALA"}, {"code": "1068", "name": "FC NEGOMBO"}, {"code": "1905", "name": "FC NEGOMBO 03"}, {"code": "1677", "name": "FC NEGOMBO 04"}, {"code": "1296", "name": "FC NEGOMBO 2"}, {"code": "1192", "name": "FC NITTAMBUWA"}, {"code": "1581", "name": "FC NITTAMBUWA 2"}, {"code": "1433", "name": "FC NORRIS CANAL"}, {"code": "1039", "name": "FC NUGEGODA"}, {"code": "1177", "name": "FC NUGEGODA 2"}, {"code": "1657", "name": "FC OBESEKARAPURA"}, {"code": "1494", "name": "FC PAGODA"}, {"code": "1587", "name": "FC PALLIMULLA"}, {"code": "1075", "name": "FC PANADURA"}, {"code": "1182", "name": "FC PANADURA 2"}, {"code": "1285", "name": "FC PANNIPITIYA"}, {"code": "1109", "name": "FC PARK ROAD"}, {"code": "1487", "name": "FC PELAWATTA 2"}, {"code": "1136", "name": "FC PELIYAGODA"}, {"code": "1191", "name": "FC PEPILIYANA"}, {"code": "1656", "name": "FC PEPILIYANA 02"}, {"code": "1472", "name": "FC PETHIYAGODA"}, {"code": "1101", "name": "FC PILIYANDALA"}, {"code": "1551", "name": "FC PILIYANDALA 2"}, {"code": "1038", "name": "FC PITAKOTTE"}, {"code": "1681", "name": "FC PITAKOTTE 02"}, {"code": "1618", "name": "FC POLGASOWITA"}, {"code": "1552", "name": "FC RADDOLUGAMA"}, {"code": "1184", "name": "FC RAGAMA"}, {"code": "1904", "name": "FC RAGAMA 2"}, {"code": "1069", "name": "FC RAJAGIRIYA"}, {"code": "1907", "name": "FC RAJAGIRIYA 03"}, {"code": "1284", "name": "FC RAJAGIRIYA 2"}, {"code": "1180", "name": "FC RATMALANA"}, {"code": "1456", "name": "FC RATMALANA 2"}, {"code": "1906", "name": "FC RAWATHAWATTA"}, {"code": "1583", "name": "FC SARANANKARA ROAD"}, {"code": "1144", "name": "FC SEEDUWA"}, {"code": "1553", "name": "FC SEEDUWA 2"}, {"code": "1672", "name": "FC SLAVE ISLAND"}, {"code": "1473", "name": "FC STANLY TMW"}, {"code": "1017", "name": "FC STAPLES STREET"}, {"code": "1479", "name": "FC THALAHENA"}, {"code": "1557", "name": "FC THALAPATHPITIYA"}, {"code": "1452", "name": "FC THALAWATHUGODA"}, {"code": "1421", "name": "FC THIHARIYA"}, {"code": "1107", "name": "FC THIMBIRIGASYAYA"}, {"code": "1692", "name": "FC TORRINGTON SQUARE"}, {"code": "1489", "name": "FC UDAHAMULLA"}, {"code": "1690", "name": "FC VEYANGODA"}, {"code": "1650", "name": "FC W. A. SILVA MAWATHA"}, {"code": "1405", "name": "FC WADDUWA"}, {"code": "1566", "name": "FC WADDUWA 2"}, {"code": "1673", "name": "FC WALPOLA"}, {"code": "1446", "name": "FC WARD PLACE"}, {"code": "1084", "name": "FC WATTALA"}, {"code": "1613", "name": "FC WATTALA 02"}, {"code": "1593", "name": "FC WELIPILLAWA"}, {"code": "1403", "name": "FC WELISARA"}, {"code": "1599", "name": "FC WELISARA 2"}, {"code": "1283", "name": "FC WELIWERIYA"}, {"code": "1561", "name": "FC WELLAMPITIYA"}, {"code": "1699", "name": "FC WELLAWATTA 2"}, {"code": "1119", "name": "FC WELLAWATTE"}, {"code": "1131", "name": "FC WENNAPPUWA"}, {"code": "1610", "name": "FC WENNAPPUWA 02"}, {"code": "1491", "name": "FC WERAHERA"}, {"code": "1168", "name": "FC WIJERAMA"}, {"code": "1563", "name": "FC WIJERAMA 2"}, {"code": "1414", "name": "FC YAKKALA"}, {"code": "1674", "name": "FC YAKKALA 02"}, {"code": "1902", "name": "FH COLOMBO CITY CENTRE"}, {"code": "1658", "name": "FH HAVELOCK CITY"}];
+const SKUS    = [{"code": "BP50761", "name": "B.CHERAMY BT COLOGNE CALM", "pack": "100ML"}, {"code": "BP50750", "name": "B.CHERAMY COLOGNE FR FLOR", "pack": "100ML"}, {"code": "BPE0056", "name": "B.CHERAMY COLOGNE FLORAL", "pack": "200ML"}, {"code": "BP50712", "name": "B.CHERAMY COLOGNE C/BUNNY", "pack": "100ML"}, {"code": "BP50714", "name": "B.CHERAMY BABY COLOGNE ANGEL", "pack": "100ML"}, {"code": "BP50713", "name": "B.CHERAMY COLOGN L/DUCK", "pack": "100ML"}, {"code": "BP50759", "name": "B.CHERAMY HERBAL COLOGNE ", "pack": "100ML"}, {"code": "BP50758", "name": "B.CHERAMY HERBAL COLOGNE", "pack": "50ML"}, {"code": "BP50717", "name": "B.CHERAMY BABY COLOGNE-CL", "pack": "100ML"}, {"code": "BP50718", "name": "B.CHERAMY BABY COLOGNE-CL", "pack": "200ML"}, {"code": "BP50716", "name": "B.CHERAMY BABY COLOGNE-CL", "pack": "50ML"}, {"code": "BP50753", "name": "B.CHERAMY COLOGNE FL STAR DUST", "pack": "100ML"}, {"code": "BPE0193", "name": "B.CHERAMY BIODEGRAD COTTON BUD", "pack": "100S"}, {"code": "BP50730", "name": "B.CHERAMY CREAM FLORAL", "pack": "100ML"}, {"code": "BPE0083", "name": "B.CHERAMY CREAM FLORAL", "pack": "200ML"}, {"code": "BPE0082", "name": "B.CHERAMY CREAM FLORAL", "pack": "400ML"}, {"code": "BP50788", "name": "B.CHERAMY HERBAL CREAM", "pack": "100ML"}, {"code": "BP50722", "name": "B.CHERAMY BABY CREAM", "pack": "100ML"}, {"code": "BP50723", "name": "B.CHERAMY BABY CREAM", "pack": "200ML"}, {"code": "BP50724", "name": "B.CHERAMY CREAM", "pack": "400ML"}, {"code": "BP50799", "name": "B.CHERAMY GIFT PACK", "pack": "1EA"}, {"code": "BP51167", "name": "B.CHERAMY BT HEAD TO TOE", "pack": "100ML"}, {"code": "BPE0102", "name": "B.CHERAMY HEAD TO TOE BEDTIME", "pack": "200ML"}, {"code": "BPE0273", "name": "B.CHERAMY HEAD TO TOE MILK&OAT", "pack": "200ML"}, {"code": "BPE0308", "name": "B.CHERAMY LIQUID BABY SOAP", "pack": "100ML"}, {"code": "BP50801", "name": "B.CHERAMY LAUNDRY WASH LQ", "pack": "600ML"}, {"code": "BP50797", "name": "B.CHERAMY LAUNDRY WASH PO", "pack": "1KG"}, {"code": "BP50796", "name": "B.CHERAMY LAUNDRY WASH PO", "pack": "400GR"}, {"code": "BP50727", "name": "B.CHERAMY BABY OIL", "pack": "100ML"}, {"code": "BP50741", "name": "B.CHERAMY BABY SHAMPOO", "pack": "100ML"}, {"code": "BP50743", "name": "B.CHERAMY SHAMPOO", "pack": "200ML"}, {"code": "BPE0274", "name": "B.CHERAMY BABY SHAMPOO HONEY", "pack": "100ML"}, {"code": "BPE0275", "name": "B.CHERAMY SHAMPOO NELLI&JASMIN", "pack": "100ML"}, {"code": "BP50703", "name": "B.CHERAMY BABY SOAP 5`S", "pack": "75GR"}, {"code": "BPE0282", "name": "BABY CHERAMY SOAP 70GRX3", "pack": "210XGR"}, {"code": "BP50709", "name": "B.CHERAMY MOIS SOAP FLORA", "pack": "95GR"}, {"code": "BP50798", "name": "B.CHERAMY FLORAL SOAP 5'S", "pack": "375GR"}, {"code": "BPE0172", "name": "B.CHERAMY B.SOAP KOHOM&VEN 4'S", "pack": "375GR"}, {"code": "BPE0171", "name": "B.CHERAMY B.SOAP KOHOMBA&VENIV", "pack": "90GR"}, {"code": "BPE0174", "name": "B.CHERAMY B.SOAP POKURU WADA", "pack": "90GR"}, {"code": "BPE0175", "name": "B.CHERAMY SOAP POKURU WADA 4'S", "pack": "400GR"}, {"code": "BPE0307", "name": "B.CHERAMY BABY SOAP REGULAR", "pack": "70GR"}, {"code": "BP50710", "name": "B.CHERAMY MOIST SOAP", "pack": "95GR"}, {"code": "BP50706", "name": "B.CHERAMY BABY TALC", "pack": "100GR"}, {"code": "BP50774", "name": "B.CHERAMY DIAPERS (L)", "pack": "12S"}, {"code": "BPE0299", "name": "B.CHERAMY DIAPERS (L)", "pack": "36S"}, {"code": "BP50781", "name": "BABY CHERAMY DIAPERS LARGE", "pack": "4S"}, {"code": "BPE0323", "name": "BABY CHERAMY DIAPERS M", "pack": "12S"}, {"code": "BPE0300", "name": "B.CHERAMY DIAPERS (M)", "pack": "36S"}, {"code": "BP50776", "name": "BABY CHERAMY DIAPERS MEDIUM", "pack": "4S"}, {"code": "BP50773", "name": "B.CHERAMY DIAPERS (S)", "pack": "12S"}, {"code": "BPE0298", "name": "B.CHERAMY DIAPERS (S)", "pack": "36S"}, {"code": "BP50771", "name": "B.CHERAMY BABY DIAPERS S", "pack": "4S"}, {"code": "BPE0301", "name": "B.CHERAMY DIAPERS (XL)", "pack": "36S"}, {"code": "BPE0141", "name": "B.CHERAMY DIAPER PANTS - L", "pack": "18S"}, {"code": "BPE0253", "name": "BABY CHERAMY DIAPERS PANTS L", "pack": "4S"}, {"code": "BPE0140", "name": "B.CHERAMY DIAPER PANTS (M)", "pack": "18S"}, {"code": "BPE0252", "name": "BABY CHERAMY DIAPER PANTS M", "pack": "4S"}, {"code": "BPE0142", "name": "B.CHERAMY DIAPER PANTS (XL)", "pack": "18S"}, {"code": "PC20391", "name": "CLOGARD MOUTH WASH", "pack": "200ML"}, {"code": "PC20394", "name": "CLOGARD MOUTH WASH ICY MI", "pack": "200ML"}, {"code": "PCE1025", "name": "CLOGARD MOUTHWASH MINT", "pack": "60ML"}, {"code": "PCE0973", "name": "CLOGARD T/BRUSH PRO CLEAN MEDI", "pack": "1EA"}, {"code": "PC20331", "name": "CLOGARD TOOTH BRUSH CHOOT", "pack": "1EA"}, {"code": "PCE1155", "name": "CLOGARD CHARCOAL T/B MEDIUM", "pack": "1EA"}, {"code": "PCE1156", "name": "CLOGARD CHARCOAL T/B SOFT", "pack": "1EA"}, {"code": "PC20326", "name": "CLOGARD T/BRUSH SMART MED", "pack": "1EA"}, {"code": "PC29927", "name": "CLOGARD TOOTH BRUSH 2`S", "pack": "1EA"}, {"code": "PC20366", "name": "CLOGARD T/BRUSH SMART PLU", "pack": "1EA"}, {"code": "PC20327", "name": "CLOGARD T/BRUSH SMART SOF", "pack": "1EA"}, {"code": "PC20304", "name": "CLOGARD TOOTH PASTE", "pack": "200GR"}, {"code": "PC20303", "name": "CLOGARD TOOTH PASTE", "pack": "120GR"}, {"code": "PC20305", "name": "CLOGARD TOOTH PASTE", "pack": "160GR"}, {"code": "PC20301", "name": "CLOGARD TOOTH PASTE", "pack": "40GR"}, {"code": "PCE0772", "name": "CLOGARD T.PASTE PANCHA SHAKTHI", "pack": "120GR"}, {"code": "PC20382", "name": "CLOGARD T/PASTE GEL CLOVE", "pack": "120GR"}, {"code": "PC20378", "name": "CLOGARD TP GEL LEMON GRASS ALO", "pack": "120GR"}, {"code": "PC20376", "name": "CLOGARD T/PASTE GEL MINT", "pack": "30GR"}, {"code": "PC20375", "name": "CLOGARD T/PASTE GEL MINT", "pack": "120GR"}, {"code": "PCE0428", "name": "CLOGARD CHOOTY MANGO", "pack": "40GR"}, {"code": "PCE0427", "name": "CLOGARD CHOOTY STRAWBERRY", "pack": "40GR"}, {"code": "PC20372", "name": "CLOGARD TOOTH PASTE N SALT", "pack": "120GR"}, {"code": "PC20371", "name": "CLOGARD TOOTH PASTE N SALT", "pack": "70GR"}, {"code": "HHE0486", "name": "DIVA FRESH ARALIYA & LIME", "pack": "1KG"}, {"code": "HHE0487", "name": "DIVA FRESH GARDENIA & ROSE", "pack": "1KG"}, {"code": "HH19323", "name": "DIVA FLOWERS JASMINE LIME 1KG", "pack": "1KG"}, {"code": "HHE0238", "name": "DIVA PURPLE LOTUS DETERGE. POW", "pack": "1KG"}, {"code": "HHE0356", "name": "DIVA PURPLE LOTUS DETERGE. POW", "pack": "700GR"}, {"code": "HHE0195", "name": "DIVA FLOWERS ROSE LIME", "pack": "1.75KG"}, {"code": "HHE0355", "name": "DIVA FLOWERS ROSE LIME", "pack": "700GR"}, {"code": "HH19326", "name": "DIVA FLOWERS ROSE LIME", "pack": "1KG"}, {"code": "HHE0233", "name": "DIVA COLOUR GUARD LIQ. DETERG.", "pack": "1LT"}, {"code": "HHE0229", "name": "DIVA GERM GUARD LIQUID DETERG.", "pack": "1LT"}, {"code": "HHE0535", "name": "DIVA POWER PODS", "pack": "240GR"}, {"code": "HHE0534", "name": "DIVA COLOR GUARD LIQUID", "pack": "600ML"}, {"code": "PC30703", "name": "DANDEX SHAMPOO A/D COOLING REL ", "pack": "175ML"}, {"code": "PCE0448", "name": "DANDEX SHAMPOO A/D COOLING REL", "pack": "80ML"}, {"code": "PCE0460", "name": "DANDEX DEEP CLEAN +SHAMPOO", "pack": "80XML"}, {"code": "PC30706", "name": "DANDEX ANTI HAIR FALL SHA", "pack": "175ML"}, {"code": "PCE0447", "name": "DANDEX ANTI HAIR FALL SHAMPOO", "pack": "80ML"}, {"code": "PCE1098", "name": "DANDEX SHAMPOO DETOX CLEANSE", "pack": "175ML"}, {"code": "PCE1099", "name": "DANDEX SHAMPOO DETOX CLEANSE", "pack": "80ML"}, {"code": "PC91521", "name": "FEMS COTTON FEEL WINGS", "pack": "10S"}, {"code": "PC91522", "name": "FEMS COTTON FEEL WINGS", "pack": "16S"}, {"code": "PC91511", "name": "FEMS ACTIVE DRYTEX WINGS", "pack": "10S"}, {"code": "PCE0088", "name": "FEMS ULTRA DRYTEX WINGS", "pack": "16S"}, {"code": "PC91515", "name": "FEMS SUPERIOR OVER NIGHTS", "pack": "16s"}, {"code": "PC91514", "name": "FEMS SUPERIOR OVER NIGHT", "pack": "8s"}, {"code": "PCE0985", "name": "FEMS SUPERIOR ULTRA THIN WINGS", "pack": "8S"}, {"code": "PCE0628", "name": "FEMS AYA COTTON FEEL WINGS", "pack": "8S"}, {"code": "PCE0765", "name": "GOLD AFTERSHAVE ARCTIC", "pack": "90ML"}, {"code": "PCE0764", "name": "GOLD AFTERSHAVE CLASSIC", "pack": "90ML"}, {"code": "PC71226", "name": "GOLD COLOGNE ARCTIC", "pack": "100ML"}, {"code": "PC71201", "name": "GOLD CLASSIC COLOGNE", "pack": "100ML"}, {"code": "PC71202", "name": "GOLD COLOGNE", "pack": "50ML"}, {"code": "PC71231", "name": "GOLD COLOGNE ENERGY", "pack": "100ML"}, {"code": "PCE0963", "name": "GOLD COLOGNE WILD", "pack": "100ML"}, {"code": "PC71235", "name": "GOLD ARCTIC DEO SPRAY", "pack": "150XML"}, {"code": "PC71234", "name": "GOLD CLASSIC DEO SPRAY", "pack": "150XML"}, {"code": "PCE0747", "name": "GOLD 3 IN 1 FACE WASH ENERGY", "pack": "50ML"}, {"code": "PCE1204", "name": "GOLD FACE WASH ALOE BLAST", "pack": "50ML"}, {"code": "PC34811", "name": "GOLD HAIR CREAM", "pack": "100ML"}, {"code": "PC34816", "name": "GOLD HAIR GEL", "pack": "100GR"}, {"code": "PCE1205", "name": "GOLD HAIR WAX ALMOND", "pack": "100ML"}, {"code": "PCE1203", "name": "GOLD HAIR WAX", "pack": "100ML"}, {"code": "PCE0748", "name": "GOLD 3 IN 1 WASH COOL BLAST", "pack": "200ML"}, {"code": "PCE0838", "name": "GOYA BODY LOTION CARNATION", "pack": "100ML"}, {"code": "PCE0828", "name": "GOYA BODY SPRAY LOVE AFFAIR", "pack": "90ML"}, {"code": "PCE0667", "name": "GOYA BODY SPRAY SECRET CRUSH", "pack": "90ML"}, {"code": "PC70603", "name": "GOYA COLOGNE ROSE", "pack": "50ML"}, {"code": "PCE0644", "name": "GOYA COLOGNE SPRAY CARNATION", "pack": "50ML"}, {"code": "PC70611", "name": "GOYA COLOGNE SPRAY JASMINE", "pack": "50ML"}, {"code": "PCE1142", "name": "GOYA DEO SPRAY CITRUS", "pack": "75ML"}, {"code": "PCE1141", "name": "GOYA DEO SPRAY CUCUMBER", "pack": "75ML"}, {"code": "PCE1125", "name": "KUMARIKA CONDITIONE DAMAGE REP", "pack": "180ML"}, {"code": "PCE1024", "name": "KUMARIKA CONDITI DAMAGE REPAIR", "pack": "80ML"}, {"code": "PCE1124", "name": "KUMARIKA CONDITIONE HEALTHY BL", "pack": "180ML"}, {"code": "PCE0593", "name": "KUMARIKA CONDI HEALTHY & BLACK", "pack": "80ML"}, {"code": "PCE1122", "name": "KUMARIKA CONDITIONER HYDRATING", "pack": "180ML"}, {"code": "PC36823", "name": "KUMARIKA CONDITIONER HYDRATING", "pack": "80ML"}, {"code": "PCE1123", "name": "KUMARIKA CONDITIONER STRONG HA", "pack": "180ML"}, {"code": "PC36825", "name": "KUMARIKA CONDITION STRONG HAIR", "pack": "80ML"}, {"code": "PC36851", "name": "KUMARIKA HAIR OIL", "pack": "100ML"}, {"code": "PC36852", "name": "KUMARIKA HAIR OIL", "pack": "200ML"}, {"code": "PC36861", "name": "KUMARIKA K,COC/RIC H/OIL", "pack": "200ML"}, {"code": "PCE0556", "name": "KUMARIKA NOURISHING HAIR OIL", "pack": "100ML"}, {"code": "PCE1023", "name": "KUMARIKA SHAMPOO DAMAGE REPAIR ", "pack": "180ML"}, {"code": "PCE1121", "name": "KUMARIKA SHAMPOO DAMAGE REPAIR", "pack": "80ML"}, {"code": "PC36820", "name": "KUMARIKA SHAMPOO HEALTHY&BLACK", "pack": "180ML"}, {"code": "PCE1120", "name": "KUMARIKA SHAMPOO HEALTHY BLACK", "pack": "80ML"}, {"code": "PC36818", "name": "KUMARIKA SHAMPOO HYDRATING", "pack": "180ML"}, {"code": "PCE1118", "name": "KUMARIKA SHAMPOO HYDRATING", "pack": "80ML"}, {"code": "PC36816", "name": "KUMARIKA SHAMPOO STRONG HAIR", "pack": "180ML"}, {"code": "PCE1126", "name": "KUMARIKA SHAMPOO STRONG HAIR", "pack": "80ML"}, {"code": "PCE1201", "name": "PARIS TALC FLORAL", "pack": "80GR"}, {"code": "PCE1202", "name": "PARIS TALC SANDALWOOD", "pack": "80GR"}, {"code": "PC50361", "name": "VELVET BODY LO:ALL DAY FR", "pack": "100ML"}, {"code": "PC50362", "name": "VELVET BODY LO:ALL DAY FR", "pack": "200ML"}, {"code": "PC50352", "name": "VELVET BODY LO:GLOW PERFE", "pack": "200ML"}, {"code": "PC50357", "name": "VELVET BODY LO:INTENSE NO", "pack": "200ML"}, {"code": "PC17641", "name": "VELVET BODY WASH BLACK ORCHID", "pack": "140ML"}, {"code": "PCE0731", "name": "VELVET BODY WASH VANILLA", "pack": "250ML"}, {"code": "PCE0730", "name": "VELVET BODY WASH WILD ROSE", "pack": "250ML"}, {"code": "PC17652", "name": "VELVET H/WASH ROSE REFILL", "pack": "200ML"}, {"code": "PC17651", "name": "VELVET H/WASH ROSE", "pack": "250ML"}, {"code": "PC17606", "name": "VELVET SOAP MILK EXTRACT & ALM", "pack": "95GR"}, {"code": "PC17619", "name": "VELVET SOAP HONEY & YOG EXTRAC", "pack": "95GR"}, {"code": "PC17601", "name": "VELVET SOAP ROSE & DRAGON FRUI", "pack": "95GR"}, {"code": "PC17611", "name": "VELVET SOAP SANDLW & OLIVE OIL", "pack": "95GR"}, {"code": "PCE0743", "name": "VELVET SOAP MILK EXT & ALM ECO", "pack": "380GR"}, {"code": "PCE0021", "name": "VELVET SOAP HONEY & MILK ECO", "pack": "380GR"}, {"code": "PC17691", "name": "VELVET SOAP ROSE & MILK ECO", "pack": "380GR"}, {"code": "PCE0665", "name": "VIVYA DAY CREAM ADVANCED RADIA", "pack": "25GR"}, {"code": "PCE0851", "name": "VIVYA BRIGHTENING FACE SCRUB", "pack": "100ML"}, {"code": "PCE0666", "name": "VIVYA NIGHT CREAM INTENSE RES", "pack": "30GR"}, {"code": "PCE0662", "name": "VIVYA FACE WASH PURE GLOW", "pack": "100ML"}, {"code": "PCE0853", "name": "VIVYA FACE WASH", "pack": "50ML"}, {"code": "PCE0663", "name": "VIVYA DEEP CLEANSER PURIFYING", "pack": "100ML"}, {"code": "PCE1162", "name": "VIVYA UNDER EYE GEL", "pack": "15G"}, {"code": "PCE0664", "name": "VIVYA SERUM SKIN RECHARGE", "pack": "30ML"}, {"code": "PCE1165", "name": "VIVYA FOAMING FACEWASH", "pack": "50ML"}, {"code": "PCE1168", "name": "VIVYA FACE TONER", "pack": "100ML"}, {"code": "PCE1164", "name": "VIVYA GEL CREAM", "pack": "25GR"}, {"code": "PCE1166", "name": "VIVYA RECHARGE SERUM", "pack": "25GR"}, {"code": "PCE1167", "name": "VIVYA SUN CREAM", "pack": "50ML"}, {"code": "PCE1079", "name": "CLOGARD ORAL CARE PACK", "pack": ""}, {"code": "PCE0894", "name": "VELVET PROMO PACK", "pack": ""}];
+
+// Build lookup maps
+const skuMap     = {};
+SKUS.forEach(s => { skuMap[s.code.toUpperCase()] = s; });
+const outletMap  = {};
+OUTLETS.forEach(o => { outletMap[o.code] = o; });
+
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let selectedOutlet = null;
+let isNewOutlet    = false;
+let rowId          = 0;
+
+// ─── OUTLET SEARCH ─────────────────────────────────────────────────────────
+const outletSearchEl  = document.getElementById('outletSearch');
+const outletDropdownEl = document.getElementById('outletDropdown');
+
+outletSearchEl.addEventListener('input', filterOutlets);
+outletSearchEl.addEventListener('focus', filterOutlets);
+outletSearchEl.addEventListener('keydown', handleOutletKey);
+document.addEventListener('click', e => {
+  if (!e.target.closest('.outlet-wrapper')) closeOutletDropdown();
+});
+
+function filterOutlets() {
+  const q = outletSearchEl.value.trim().toLowerCase();
+  const results = q.length === 0
+    ? OUTLETS.slice(0, 40)
+    : OUTLETS.filter(o =>
+        o.name.toLowerCase().includes(q) || o.code.includes(q)
+      ).slice(0, 50);
+
+  let html = results.map(o =>
+    `<div class="outlet-option" data-code="${o.code}" onclick="selectOutlet('${o.code}')">
+      <span class="opt-code">${o.code}</span>${o.name}
+    </div>`
+  ).join('');
+
+  html += `<div class="outlet-option add-new" onclick="openNewOutlet()">➕ Add new outlet…</div>`;
+  outletDropdownEl.innerHTML = html;
+  outletDropdownEl.classList.add('open');
+}
+
+function handleOutletKey(e) {
+  const opts = outletDropdownEl.querySelectorAll('.outlet-option:not(.add-new)');
+  let idx = [...opts].findIndex(o => o.classList.contains('active'));
+  if (e.key === 'ArrowDown') { idx = Math.min(idx + 1, opts.length - 1); }
+  else if (e.key === 'ArrowUp') { idx = Math.max(idx - 1, 0); }
+  else if (e.key === 'Enter' && idx >= 0) { opts[idx].click(); return; }
+  else return;
+  opts.forEach(o => o.classList.remove('active'));
+  if (opts[idx]) opts[idx].classList.add('active');
+}
+
+function selectOutlet(code) {
+  const o = outletMap[code];
+  if (!o) return;
+  selectedOutlet = o;
+  isNewOutlet = false;
+  outletSearchEl.value = o.name;
+  document.getElementById('outletCode').value = o.code;
+  document.getElementById('outletName').value = o.name;
+  document.getElementById('outletCodeDisplay').textContent = o.code;
+  document.getElementById('outletNameDisplay').textContent = o.name;
+  document.getElementById('outletClear').style.display = 'block';
+  document.getElementById('newOutletPanel').classList.remove('open');
+  closeOutletDropdown();
+}
+
+function clearOutlet() {
+  selectedOutlet = null; isNewOutlet = false;
+  outletSearchEl.value = '';
+  document.getElementById('outletCode').value = '';
+  document.getElementById('outletName').value = '';
+  document.getElementById('outletCodeDisplay').textContent = '—';
+  document.getElementById('outletNameDisplay').textContent = '—';
+  document.getElementById('outletClear').style.display = 'none';
+  document.getElementById('newOutletPanel').classList.remove('open');
+}
+
+function openNewOutlet() {
+  isNewOutlet = true;
+  selectedOutlet = null;
+  outletSearchEl.value = '';
+  document.getElementById('outletCodeDisplay').textContent = 'New';
+  document.getElementById('outletNameDisplay').textContent = 'New outlet';
+  document.getElementById('newOutletPanel').classList.add('open');
+  document.getElementById('outletClear').style.display = 'block';
+  closeOutletDropdown();
+  document.getElementById('newOutletCode').focus();
+}
+
+function closeOutletDropdown() {
+  outletDropdownEl.classList.remove('open');
+}
+
+// ─── SKU ROWS ───────────────────────────────────────────────────────────────
+function addSKURow(codeVal='', facingsVal='') {
+  rowId++;
+  const id = rowId;
+  const list = document.getElementById('skuList');
+  const row = document.createElement('div');
+  row.className = 'sku-row';
+  row.id = `sku-row-${id}`;
+  row.innerHTML = `
+    <div class="sku-cell">
+      <input type="text" id="sku-code-${id}" placeholder="CFC code" value="${codeVal}"
+        oninput="onSKUInput(${id})"
+        onfocus="onSKUFocus(${id})"
+        onkeydown="onSKUKey(event,${id})"
+        autocomplete="off" style="text-transform:uppercase">
+      <div class="sku-dropdown" id="sku-dd-${id}"></div>
+    </div>
+    <div class="sku-info-cell">
+      <div class="sku-name-display" id="sku-name-${id}">—</div>
+      <div class="sku-pack-display" id="sku-pack-${id}"></div>
+    </div>
+    <input type="number" id="sku-facings-${id}" placeholder="0" min="0" value="${facingsVal}"
+      title="Outlet Stock Level (Shelf + Back Store)"
+      style="text-align:center; font-size:14px; padding:9px 10px;">
+    <button class="btn-remove" onclick="removeSKURow(${id})" title="Remove">×</button>
+  `;
+  list.appendChild(row);
+  updateSKUCount();
+  if (!codeVal) document.getElementById(`sku-code-${id}`).focus();
+}
+
+function removeSKURow(id) {
+  const rows = document.querySelectorAll('.sku-row');
+  if (rows.length === 1) {
+    document.getElementById(`sku-code-${id}`).value = '';
+    clearSKUDisplay(id);
+    return;
+  }
+  document.getElementById(`sku-row-${id}`).remove();
+  updateSKUCount();
+}
+
+function updateSKUCount() {
+  document.getElementById('skuCount').textContent = document.querySelectorAll('.sku-row').length;
+}
+
+function clearSKUDisplay(id) {
+  document.getElementById(`sku-name-${id}`).textContent = '—';
+  document.getElementById(`sku-pack-${id}`).textContent = '';
+}
+
+function onSKUInput(id) {
+  const val = document.getElementById(`sku-code-${id}`).value.trim().toUpperCase();
+  // Exact match — auto fill
+  if (skuMap[val]) {
+    fillSKU(id, skuMap[val]);
+    closeSKUDropdown(id);
+    return;
+  }
+  clearSKUDisplay(id);
+  // Fuzzy search dropdown
+  if (val.length < 2) { closeSKUDropdown(id); return; }
+  const matches = SKUS.filter(s =>
+    s.code.toUpperCase().includes(val) ||
+    s.name.toUpperCase().includes(val)
+  ).slice(0, 20);
+  renderSKUDropdown(id, matches);
+}
+
+function onSKUFocus(id) {
+  const val = document.getElementById(`sku-code-${id}`).value.trim();
+  if (val.length >= 2) onSKUInput(id);
+}
+
+function onSKUKey(e, id) {
+  const dd = document.getElementById(`sku-dd-${id}`);
+  const opts = dd.querySelectorAll('.sku-option');
+  let idx = [...opts].findIndex(o => o.classList.contains('active'));
+  if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(idx+1, opts.length-1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(idx-1, 0); }
+  else if (e.key === 'Enter' && idx >= 0) { opts[idx].click(); return; }
+  else if (e.key === 'Tab')   { closeSKUDropdown(id); return; }
+  else return;
+  opts.forEach(o => o.classList.remove('active'));
+  if (opts[idx]) { opts[idx].classList.add('active'); opts[idx].scrollIntoView({block:'nearest'}); }
+}
+
+function renderSKUDropdown(id, matches) {
+  const dd = document.getElementById(`sku-dd-${id}`);
+  if (!matches.length) { closeSKUDropdown(id); return; }
+  dd.innerHTML = matches.map(s =>
+    `<div class="sku-option" onclick="pickSKU(${id},'${s.code}')">
+      <span class="opt-code">${s.code}</span>${s.name}
+      <span class="opt-pack">${s.pack}</span>
+    </div>`
+  ).join('');
+  dd.classList.add('open');
+}
+
+function closeSKUDropdown(id) {
+  const dd = document.getElementById(`sku-dd-${id}`);
+  if (dd) dd.classList.remove('open');
+}
+
+function pickSKU(id, code) {
+  const sku = skuMap[code.toUpperCase()];
+  if (!sku) return;
+  document.getElementById(`sku-code-${id}`).value = sku.code;
+  fillSKU(id, sku);
+  closeSKUDropdown(id);
+  document.getElementById(`sku-facings-${id}`).focus();
+}
+
+function fillSKU(id, sku) {
+  document.getElementById(`sku-name-${id}`).textContent = sku.name;
+  document.getElementById(`sku-pack-${id}`).textContent = sku.pack;
+}
+
+// Close SKU dropdowns on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.sku-cell')) {
+    document.querySelectorAll('.sku-dropdown').forEach(d => d.classList.remove('open'));
+  }
+});
+
+// ─── SUBMIT ─────────────────────────────────────────────────────────────────
+async function submitForm() {
+  const maName    = document.getElementById('maName').value.trim();
+  const visitDate = document.getElementById('visitDate').value;
+
+  if (!maName)    { showStatus('Please enter MA Name.', 'error'); return; }
+  if (!visitDate) { showStatus('Please select a date.', 'error'); return; }
+
+  let outletCode, outletName, newOutlet = false;
+  if (isNewOutlet) {
+    outletCode = document.getElementById('newOutletCode').value.trim();
+    outletName = document.getElementById('newOutletNameInput').value.trim();
+    if (!outletCode || !outletName) { showStatus('Please fill in the new outlet code and name.', 'error'); return; }
+    newOutlet = true;
+  } else if (selectedOutlet) {
+    outletCode = selectedOutlet.code;
+    outletName = selectedOutlet.name;
+  } else {
+    showStatus('Please select an outlet.', 'error'); return;
+  }
+
+  const skuRows = document.querySelectorAll('.sku-row');
+  const skus = [];
+  skuRows.forEach(row => {
+    const idMatch = row.id.match(/sku-row-(\d+)/);
+    if (!idMatch) return;
+    const id = idMatch[1];
+    const code    = document.getElementById(`sku-code-${id}`).value.trim().toUpperCase();
+    const name    = document.getElementById(`sku-name-${id}`).textContent.trim();
+    const pack    = document.getElementById(`sku-pack-${id}`).textContent.trim();
+    const facings = document.getElementById(`sku-facings-${id}`).value.trim();
+    if (code && code !== '') skus.push({ code, name: name === '—' ? '' : name, pack, facings: facings || '0' });
+  });
+
+  if (!skus.length) { showStatus('Please add at least one OOS SKU.', 'error'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  showStatus('Sending to Google Sheets…', 'loading');
+
+  const payload = {
+    maName, visitDate, outletCode, outletName, newOutlet,
+    skus,
+    submittedAt: new Date().toISOString()
+  };
+
+  try {
+    const res    = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const result = await res.json();
+    if (result.status === 'success') {
+      showStatus(`✓ Submitted! ${skus.length} SKU(s) logged for ${outletName}.`, 'success');
+      resetForm();
+    } else {
+      throw new Error(result.message || 'Unknown error');
+    }
+  } catch(err) {
+    showStatus(`Submission failed: ${err.message}`, 'error');
+  }
+
+  btn.disabled = false; btn.textContent = 'Submit OOS Report';
+}
+
+function resetForm() {
+  clearOutlet();
+  document.getElementById('skuList').innerHTML = '';
+  rowId = 0;
+  addSKURow();
+  // Keep MA name and date for fast re-submissions
+}
+
+function showStatus(msg, type) {
+  const bar = document.getElementById('statusBar');
+  bar.textContent = msg;
+  bar.className = `status-bar ${type}`;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById('visitDate').value = new Date().toISOString().split('T')[0];
+addSKURow();
+</script>
+</body>
+</html>
